@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06111b">
+<title>J.A.R.V.I.S. | Museo Informático UCSE-DAR</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark;color:#eafaff;background:#06111b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#154258 0,#06111b 65%)}
+main{max-width:660px;margin:auto;padding:24px 16px 42px}header{text-align:center;padding:14px 0 20px}h1{color:#43e9f5;font-size:clamp(2.1rem,9vw,3.2rem);letter-spacing:.12em;margin:0;text-shadow:0 0 20px #138d9b55}header p{color:#a5d4de;font-size:.83rem;margin:8px 0;letter-spacing:.06em}
+.panel{background:#0b2330;border:1px solid #246b7b;border-radius:16px;padding:19px;margin-bottom:18px;box-shadow:0 12px 35px #0005}.tag{color:#5ee9f4;font-size:.75rem;letter-spacing:.16em;text-transform:uppercase}h2{font-size:1.15rem;margin:9px 0}.muted{color:#b6d1db;line-height:1.55;font-size:.91rem}.status{color:#b7d8e0;font-size:.88rem;min-height:1.3em}.error{color:#ffcf8c}.field{display:block;font-weight:600;margin:18px 0 8px;font-size:.9rem}
+input,select{display:block;width:100%;padding:13px 12px;background:#071c28;color:#f3fbff;border:1px solid #438f9e;border-radius:10px;font:inherit}select{margin-top:9px}button{font:inherit;cursor:pointer;color:#fff;background:#075a70;border:1px solid #50ddec;border-radius:11px;padding:13px 16px;font-weight:700;width:100%;margin-top:13px}button:disabled{opacity:.45;cursor:not-allowed}button:hover:not(:disabled){background:#087c93}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.display{text-align:center}.display h2{overflow-wrap:anywhere}.marker-box{background:white;border-radius:9px;padding:6%;margin:14px auto 0;width:min(100%,340px);aspect-ratio:1;display:grid;place-items:center}.marker-box img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.marker-box img:not([src]){visibility:hidden}.id{color:#6ce7f2;font-weight:750;letter-spacing:.08em}.note{font-size:.82rem;color:#abc8d1;line-height:1.5}.warning{color:#ffd39c;font-size:.85rem}.hidden{display:none!important}
+.overlay{display:none;position:fixed;inset:0;z-index:10;background:#fff;color:#173c4b;padding:16px;flex-direction:column;align-items:center;justify-content:center;gap:12px}.overlay.active{display:flex}.overlay .marker-box{margin:0;width:min(88vw,65vh);max-width:600px;padding:5%;border:1px solid #ddd}.overlay .id{color:#13485a;margin:0}.overlay button{max-width:330px;margin:0}.footer{text-align:center;color:#83aab5;font-size:.78rem;padding:6px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>J.A.R.V.I.S.</h1><p>GUÍA VIRTUAL · MUSEO INFORMÁTICO UCSE-DAR</p></header>
+<section class="panel">
+<div class="tag">Catálogo interactivo</div><h2>Explorá la historia de la informática</h2>
+<p class="muted">Seleccioná un objeto y mostrá su código ArUco en la cámara de JARVIS para conocer su historia.</p>
+<p id="status" class="status" role="status" aria-live="polite">Cargando catálogo…</p>
+<label class="field" for="search">Buscar un objeto</label><input id="search" type="search" placeholder="Escribí parte del nombre" autocomplete="off" disabled>
+<label class="field" for="objects">Seleccionar objeto</label><select id="objects" disabled><option>Cargando…</option></select>
+</section>
+<section class="panel display" id="viewer" hidden>
+<div class="tag">Identificación óptica</div><h2 id="name"></h2>
+<div class="marker-box"><img id="marker" alt="Código ArUco del objeto seleccionado"></div>
+<p class="id" id="markerId"></p>
+<p class="warning hidden" id="imageError" role="alert">No se encontró esta imagen. Revisá que exista en la carpeta aruco con el nombre indicado.</p>
+<button type="button" id="expand" disabled>Ampliar código para la cámara</button>
+<p class="note">Aumentá el brillo de tu móvil, evitá reflejos y mantené visible todo el borde blanco alrededor del código.</p>
+</section>
+<div class="footer">J.A.R.V.I.S. · Museo Informático UCSE-DAR</div>
+</main>
+<div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-label="Código ArUco ampliado" aria-hidden="true">
+<p class="id" id="bigId"></p><div class="marker-box"><img id="bigMarker" alt="Código ArUco ampliado"></div>
+<button id="close" type="button">Cerrar código</button>
+</div>
+<script>
+'use strict';
+// El catálogo NO tiene una cantidad fija de objetos. Se lee del JSON al cargar.
+// Se espera que la imagen del ID 0 sea aruco/000.png, la del 1 aruco/001.png, etc.
+const JSON_PATH = './mapeo_aruco.json';
+const IMAGE_DIR = './aruco/';
+const $ = id => document.getElementById(id);
+let allItems = [], visibleItems = [], current = null;
+const status = $('status'), select = $('objects'), search = $('search');
+function filename(id){return String(id).padStart(3,'0')+'.png';}
+function imagePath(id){return IMAGE_DIR+filename(id);}
+function setStatus(message, error=false){status.textContent=message;status.classList.toggle('error',error);}
+function renderList(){
+ const q=search.value.trim().toLocaleLowerCase('es');
+ visibleItems=allItems.filter(item=>item.name.toLocaleLowerCase('es').includes(q)||String(item.id).includes(q));
+ select.replaceChildren();
+ if(!visibleItems.length){select.add(new Option('No hay resultados',''));select.disabled=true;$('viewer').hidden=true;setStatus('No se encontraron objetos con ese filtro.');return;}
+ for(const item of visibleItems)select.add(new Option(`${item.name} · ID ${item.id}`,String(item.id)));
+ select.disabled=false;
+ const preferred=visibleItems.find(item=>current&&item.id===current.id)||visibleItems[0];
+ select.value=String(preferred.id);show(preferred.id);
+ setStatus(`${allItems.length} objetos en el catálogo · ${visibleItems.length} visibles`);
+}
+function show(id){
+ const item=allItems.find(x=>x.id===id);if(!item)return;
+ current=item;$('viewer').hidden=false;$('name').textContent=item.name;
+ $('markerId').textContent=`ARUCO ID ${item.id} · ${filename(item.id)}`;
+ $('bigId').textContent=`ARUCO ID ${item.id}`;
+ $('imageError').classList.add('hidden');$('expand').disabled=true;
+ const img=$('marker');img.removeAttribute('src');$('bigMarker').removeAttribute('src');
+ img.onload=()=>{if(current?.id!==item.id)return;$('expand').disabled=false;$('bigMarker').src=img.src;};
+ img.onerror=()=>{if(current?.id!==item.id)return;$('imageError').classList.remove('hidden');$('expand').disabled=true;};
+ img.src=imagePath(item.id);
+}
+async function loadCatalog(){
+ try{
+  const response=await fetch(JSON_PATH,{cache:'no-store'});
+  if(!response.ok)throw new Error(`HTTP ${response.status}`);
+  const data=await response.json();
+  if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Formato JSON no válido');
+  allItems=Object.entries(data).filter(([key,value])=>/^\d+$/.test(key)&&Number.isSafeInteger(Number(key))&&value&&typeof value.nombre==='string'&&value.nombre.trim()).map(([key,value])=>({id:Number(key),name:value.nombre.trim()})).sort((a,b)=>a.id-b.id);
+  if(!allItems.length)throw new Error('No hay objetos válidos en el JSON');
+  search.disabled=false;renderList();
+ }catch(err){setStatus(`No se pudo cargar mapeo_aruco.json (${err.message}). Publicá la página en GitHub Pages o usá un servidor local; abrir el HTML con doble clic puede bloquear la lectura del JSON.`,true);select.replaceChildren(new Option('Catálogo no disponible',''));}
+}
+select.addEventListener('change',()=>show(Number(select.value)));
+search.addEventListener('input',renderList);
+$('expand').addEventListener('click',()=>{if(!current||$('expand').disabled)return;$('overlay').classList.add('active');$('overlay').setAttribute('aria-hidden','false');$('close').focus();});
+function closeOverlay(){$('overlay').classList.remove('active');$('overlay').setAttribute('aria-hidden','true');$('expand').focus();}
+$('close').addEventListener('click',closeOverlay);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('overlay').classList.contains('active'))closeOverlay();});
+loadCatalog();
+</script>
+</body>
+</html>

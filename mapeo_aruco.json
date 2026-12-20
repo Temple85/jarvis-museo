@@ -1,0 +1,126 @@
+{
+    "0": {
+        "clave": "cartucho_de_cinta_de_datos_hp_dds3",
+        "nombre": "Cartucho de cinta de datos HP DDS‑3"
+    },
+    "1": {
+        "clave": "cartucho_de_limpieza_hp_dds",
+        "nombre": "Cartucho de limpieza HP DDS"
+    },
+    "2": {
+        "clave": "cassette_compacto",
+        "nombre": "Cassette compacto"
+    },
+    "3": {
+        "clave": "disquete_de_3_5_pulgadas",
+        "nombre": "Disquete de 3,5 pulgadas"
+    },
+    "4": {
+        "clave": "cinta_magnetica_en_carrete_abierto",
+        "nombre": "Cinta magnética en carrete abierto"
+    },
+    "5": {
+        "clave": "cartucho_de_cinta_de_datos_dc6150",
+        "nombre": "Cartucho de cinta de datos DC6150"
+    },
+    "6": {
+        "clave": "disquete_de_514_pulgadas",
+        "nombre": "Disquete de 5¼ pulgadas"
+    },
+    "7": {
+        "clave": "disco_optico_dvd_de_instalacion_windows_7_starter",
+        "nombre": "Disco óptico DVD de instalación (Windows 7 Starter)"
+    },
+    "8": {
+        "clave": "disco_duro_rigido_o_hdd",
+        "nombre": "Disco duro rígido o HDD"
+    },
+    "9": {
+        "clave": "disco_duro_rigido_o_hdd_2",
+        "nombre": "Disco duro rígido o HDD"
+    },
+    "10": {
+        "clave": "unidad_de_cinta_externa_tape_drive_portatil_tipo_qic_dat",
+        "nombre": "Unidad de cinta externa (Tape Drive portátil, tipo QIC/DAT)"
+    },
+    "11": {
+        "clave": "cinta_de_impresion_ribbon_para_impresora",
+        "nombre": "Cinta de impresión (ribbon) para impresora"
+    },
+    "12": {
+        "clave": "modulos_de_memoria_ram",
+        "nombre": "Módulos de memoria RAM"
+    },
+    "13": {
+        "clave": "adaptador_de_puerto_paralelo_llave_de_hardware_dongle",
+        "nombre": "Adaptador de puerto paralelo / llave de hardware (Dongle)"
+    },
+    "14": {
+        "clave": "adaptador_de_interfaz_db25",
+        "nombre": "Adaptador de interfaz DB‑25"
+    },
+    "15": {
+        "clave": "conector_coaxial_tipo_bnc_en_t_bnc_tconnector",
+        "nombre": "Conector coaxial tipo BNC en T (BNC T‑connector)"
+    },
+    "16": {
+        "clave": "cable_ps_2_minidin_de_6_pines",
+        "nombre": "Cable PS/2 (mini‑DIN de 6 pines)"
+    },
+    "17": {
+        "clave": "cable_plano_ide",
+        "nombre": "Cable plano IDE"
+    },
+    "18": {
+        "clave": "adaptador_usb_a_ps_2_doble",
+        "nombre": "Adaptador USB a PS/2 (doble)"
+    },
+    "19": {
+        "clave": "mouse_raton_de_computadora_con_interfaz_ps_2",
+        "nombre": "Mouse (ratón) de computadora con interfaz PS/2"
+    },
+    "20": {
+        "clave": "adaptador_de_red_paralelo",
+        "nombre": "Adaptador de red paralelo"
+    },
+    "21": {
+        "clave": "convertidor_de_medios_ethernet_a_fibra_optica",
+        "nombre": "Convertidor de medios Ethernet a fibra óptica"
+    },
+    "22": {
+        "clave": "teclado_de_computadora_con_interfaz_ps_2",
+        "nombre": "Teclado de computadora con interfaz PS/2"
+    },
+    "23": {
+        "clave": "fax_termico_con_telefono_integrado_facsimil",
+        "nombre": "Fax térmico con teléfono integrado (Facsímil)"
+    },
+    "24": {
+        "clave": "reproductor_de_dvd_dvd_player",
+        "nombre": "Reproductor de DVD (DVD Player)"
+    },
+    "25": {
+        "clave": "videograbadora_vhs_vcr_video_cassette_recorder",
+        "nombre": "Videograbadora VHS (VCR – Video Cassette Recorder)"
+    },
+    "26": {
+        "clave": "maquina_de_escribir_electronica",
+        "nombre": "Máquina de escribir electrónica"
+    },
+    "27": {
+        "clave": "ampliadora_fotografica_enlarger_para_diapositivas_negativos",
+        "nombre": "Ampliadora fotográfica (Enlarger) para diapositivas/negativos"
+    },
+    "28": {
+        "clave": "telefono_fijo_de_disco_entel",
+        "nombre": "Teléfono fijo de disco ENTEL"
+    },
+    "29": {
+        "clave": "modem_adsl_de_telecom_por_linea_telefonica",
+        "nombre": "Modem ADSL de Telecom, por linea telefonica."
+    },
+    "30": {
+        "clave": "este_funciona",
+        "nombre": "Este funciona"
+    }
+}
