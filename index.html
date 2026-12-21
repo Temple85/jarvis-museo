@@ -21,14 +21,14 @@ input,select{display:block;width:100%;padding:13px 12px;background:#071c28;color
 <section class="panel">
 <div class="tag">Catálogo interactivo</div><h2>Explorá la historia de la informática</h2>
 <p class="muted">Seleccioná un objeto y mostrale su código ArUco en la cámara de JARVIS para conocer su historia.</p>
-<!-- <p id="status" class="status" role="status" aria-live="polite">Cargando catálogo…</p> -->
+<p id="status" class="status" role="status" aria-live="polite">Cargando catálogo…</p>
 <label class="field" for="search">Buscar un objeto</label><input id="search" type="search" placeholder="Escribí parte del nombre" autocomplete="off" disabled>
 <label class="field" for="objects">Seleccionar objeto</label><select id="objects" disabled><option>Cargando…</option></select>
 </section>
 <section class="panel display" id="viewer" hidden>
 <div class="tag">Identificación óptica</div><h2 id="name"></h2>
 <div class="marker-box"><img id="marker" alt="Código ArUco del objeto seleccionado"></div>
-<!-- <p class="id" id="markerId"></p> -->
+<p class="id" id="markerId"></p>
 <p class="warning hidden" id="imageError" role="alert">No se encontró esta imagen. Revisá que exista en la carpeta aruco con el nombre indicado.</p>
 <button type="button" id="expand" disabled>Ampliar código para la cámara</button>
 <p class="note">Aumentá el brillo de tu móvil, evitá reflejos y mantené visible todo el borde blanco alrededor del código.</p>
