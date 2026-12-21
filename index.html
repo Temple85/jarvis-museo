@@ -20,8 +20,9 @@ input,select{display:block;width:100%;padding:13px 12px;background:#071c28;color
 <header><p>GUÍA VIRTUAL · MUSEO INFORMÁTICO</p></header>
 <section class="panel">
 <div class="tag">Catálogo interactivo</div><h2>Explorá la historia de la informática</h2>
-<p class="muted">Seleccioná un objeto y mostrale su código ArUco en la cámara de JARVIS para conocer su historia.</p>
-<p id="status" class="status" role="status" aria-live="polite">Cargando catálogo…</p>
+<p class="muted">- Seleccioná un objeto de la lista.</p>
+<p class="muted">- Mostrale su código ArUco en la cámara de JARVIS para conocer su historia.</p>
+<p id="status" class="status" role="status" aria-live="polite" hidden>Cargando catálogo…</p>
 <label class="field" for="search">Buscar un objeto</label><input id="search" type="search" placeholder="Escribí parte del nombre" autocomplete="off" disabled>
 <label class="field" for="objects">Seleccionar objeto</label><select id="objects" disabled><option>Cargando…</option></select>
 </section>
