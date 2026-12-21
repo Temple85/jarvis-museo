@@ -13,18 +13,18 @@ main{max-width:660px;margin:auto;padding:24px 16px 42px}header{text-align:center
 input,select{display:block;width:100%;padding:13px 12px;background:#071c28;color:#f3fbff;border:1px solid #438f9e;border-radius:10px;font:inherit}select{margin-top:9px}button{font:inherit;cursor:pointer;color:#fff;background:#075a70;border:1px solid #50ddec;border-radius:11px;padding:13px 16px;font-weight:700;width:100%;margin-top:13px}button:disabled{opacity:.45;cursor:not-allowed}button:hover:not(:disabled){background:#087c93}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .display{text-align:center}.display h2{overflow-wrap:anywhere}.marker-box{background:white;border-radius:9px;padding:6%;margin:14px auto 0;width:min(100%,340px);aspect-ratio:1;display:grid;place-items:center}.marker-box img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.marker-box img:not([src]){visibility:hidden}.id{color:#6ce7f2;font-weight:750;letter-spacing:.08em}.note{font-size:.82rem;color:#abc8d1;line-height:1.5}.warning{color:#ffd39c;font-size:.85rem}.hidden{display:none!important}
 .overlay{display:none;position:fixed;inset:0;z-index:10;background:#fff;color:#173c4b;padding:16px;flex-direction:column;align-items:center;justify-content:center;gap:12px}.overlay.active{display:flex}.overlay .marker-box{margin:0;width:min(88vw,65vh);max-width:600px;padding:5%;border:1px solid #ddd}.overlay .id{color:#13485a;margin:0}.overlay button{max-width:330px;margin:0}.footer{text-align:center;color:#83aab5;font-size:.78rem;padding:6px}
+.museum-heading{font-size:.9rem;font-weight:600;letter-spacing:.08em;color:#a5d4de;margin:8px 0}
 </style>
 </head>
 <body>
 <main>
-<header><p>GUÍA VIRTUAL · MUSEO INFORMÁTICO</p></header>
+<header><p class="museum-heading">GUÍA VIRTUAL · MUSEO INFORMÁTICO</p></header>
 <section class="panel">
 <div class="tag">Catálogo interactivo</div><h2>Explorá la historia de la informática</h2>
-<p class="muted">- Seleccioná un objeto de la lista.</p>
-<p class="muted">- Mostrale su código ArUco en la cámara de JARVIS para conocer su historia.</p>
-<p id="status" class="status" role="status" aria-live="polite" hidden>Cargando catálogo…</p>
-<label class="field" for="search">Buscar un objeto</label><input id="search" type="search" placeholder="Escribí parte del nombre" autocomplete="off" disabled>
-<label class="field" for="objects">Seleccionar objeto</label><select id="objects" disabled><option>Cargando…</option></select>
+<p class="muted">Introducí el número que figura en el cartel del objeto y mostrá el código ArUco frente a la cámara de la muestra.</p>
+<p id="status" class="status" role="status" aria-live="polite">Cargando catálogo…</p>
+<label class="field" for="search">Buscar objeto por número o ID</label><input id="search" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="Ejemplo: 3" autocomplete="off" disabled>
+<label class="field hidden" for="objects">Seleccionar objeto</label><select id="objects" class="hidden" disabled><option>Cargando…</option></select>
 </section>
 <section class="panel display" id="viewer" hidden>
 <div class="tag">Identificación óptica</div><h2 id="name"></h2>
@@ -53,16 +53,17 @@ function filename(id){return String(id).padStart(3,'0')+'.png';}
 function imagePath(id){return IMAGE_DIR+filename(id);}
 function setStatus(message, error=false){status.textContent=message;status.classList.toggle('error',error);}
 function renderList(){
- const q=search.value.trim().toLocaleLowerCase('es');
- visibleItems=allItems.filter(item=>item.name.toLocaleLowerCase('es').includes(q)||String(item.id).includes(q));
+ const q=search.value.trim();
  select.replaceChildren();
- if(!visibleItems.length){select.add(new Option('No hay resultados',''));select.disabled=true;$('viewer').hidden=true;setStatus('No se encontraron objetos con ese filtro.');return;}
- for(const item of visibleItems)select.add(new Option(`${item.name} · ID ${item.id}`,String(item.id)));
+ for(const item of allItems)select.add(new Option(`${item.name} · ID ${item.id}`,String(item.id)));
  select.disabled=false;
- const preferred=visibleItems.find(item=>current&&item.id===current.id)||visibleItems[0];
- select.value=String(preferred.id);show(preferred.id);
- // Muestra la cantidad de objetos que hay en el JSON.
- //setStatus(`${allItems.length} objetos en el catálogo · ${visibleItems.length} visibles`);
+ if(!q){current=null;$('viewer').hidden=true;setStatus('Introducí el número del cartel para ver su código.');return;}
+ if(!/^\d+$/.test(q)){current=null;$('viewer').hidden=true;setStatus('Ingresá solamente números.',true);return;}
+ const id=Number(q);
+ const item=Number.isSafeInteger(id)?allItems.find(x=>x.id===id):null;
+ if(!item){current=null;$('viewer').hidden=true;setStatus('No existe un objeto con ese ID.',true);return;}
+ select.value=String(item.id);
+ show(item.id);
  setStatus('');
 }
 function show(id){
@@ -87,7 +88,7 @@ async function loadCatalog(){
   search.disabled=false;renderList();
  }catch(err){setStatus(`No se pudo cargar mapeo_aruco.json (${err.message}). Publicá la página en GitHub Pages o usá un servidor local; abrir el HTML con doble clic puede bloquear la lectura del JSON.`,true);select.replaceChildren(new Option('Catálogo no disponible',''));}
 }
-select.addEventListener('change',()=>show(Number(select.value)));
+select.addEventListener('change',()=>{search.value=select.value;renderList();});
 search.addEventListener('input',renderList);
 $('expand').addEventListener('click',()=>{if(!current||$('expand').disabled)return;$('overlay').classList.add('active');$('overlay').setAttribute('aria-hidden','false');$('close').focus();});
 function closeOverlay(){$('overlay').classList.remove('active');$('overlay').setAttribute('aria-hidden','true');$('expand').focus();}
