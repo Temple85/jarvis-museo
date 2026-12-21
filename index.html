@@ -60,7 +60,9 @@ function renderList(){
  select.disabled=false;
  const preferred=visibleItems.find(item=>current&&item.id===current.id)||visibleItems[0];
  select.value=String(preferred.id);show(preferred.id);
- setStatus(`${allItems.length} objetos en el catálogo · ${visibleItems.length} visibles`);
+ // Muestra la cantidad de objetos que hay en el JSON.
+ //setStatus(`${allItems.length} objetos en el catálogo · ${visibleItems.length} visibles`);
+ setStatus('');
 }
 function show(id){
  const item=allItems.find(x=>x.id===id);if(!item)return;
